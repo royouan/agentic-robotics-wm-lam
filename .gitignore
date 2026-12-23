@@ -4,6 +4,8 @@
 /weights/
 /runs/
 /logs/
+/viewer/data.json
+/viewer/runs
 *.safetensors
 *.pt
 *.pth
