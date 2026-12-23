@@ -1,0 +1,16 @@
+# upstream code, weights and outputs are never committed
+/repo/
+/guava/
+/weights/
+/runs/
+/logs/
+*.safetensors
+*.pt
+*.pth
+*.gguf
+*_key
+*.pem
+.env*
+*kubeconfig*
+__pycache__/
+.DS_Store

@@ -1,0 +1,9 @@
+patches/tinyastral.patch modifies files of TinyAstral (https://github.com/Garfield-kh/TinyAstral, commit 8ed991a).
+Copyright 2026 Kehong Gong and the TinyAstral authors, Apache License 2.0; see LICENSES/TinyAstral-Apache-2.0.txt.
+The patched files add a microgravity mode, a measured-physics tool layer and a faster observation path.
+
+Not redistributed here; each is obtained from its source under its own terms:
+  TinyAstral weights   CC BY-NC-SA 4.0 (non-commercial)
+  Qwen3.5-4B           Apache-2.0
+  SAM 3                SAM License (gated)
+  Guava code/weights   no licence published

@@ -1,0 +1,106 @@
+diff --git a/harness/adapters/guava_protocol.py b/harness/adapters/guava_protocol.py
+index 5147265..f416283 100644
+--- a/harness/adapters/guava_protocol.py
++++ b/harness/adapters/guava_protocol.py
+@@ -69,25 +69,36 @@ def r2(v, k=3):
+ def _finish(engine, task, A, S, folder, model, seed, k, t0, extra=None, tag=""):
+     from PIL import Image
+     from guava.inference import benchmark_engine as tm
+-    final = tm.state(engine)
++    import microg
++    final = microg.augment(tm.state(engine), engine, task)
+     audits = [final]
+-    if task in PHYSICAL:
++    n_aud = microg.audit_steps()
++    if task in PHYSICAL or n_aud:
+         for _ in range(3):
+-            engine.env._settle(5)
+-            audits.append(tm.state(engine))
+-    success = all(a["success"] for a in audits)
++            engine.env._settle(n_aud or 5)
++            audits.append(microg.augment(tm.state(engine), engine, task))
++    success = all(microg.success(a) for a in audits)
+     A.refresh()
+     Image.fromarray(A.rgb()).save(folder / "img" / f"{S['prefix']}final.jpg", quality=90)
+     res = {"task": task, "seed": seed, "episode": k, "instruction": S["instruction"], "success": success,
+-           "success_at_stop": final["success"], "end_reason": S["end"], "decisions": len(S["steps"]), "actions": S["n_actions"],
++           "success_at_stop": microg.success(final), "earth_scorer_at_stop": final["success"], "end_reason": S["end"], "decisions": len(S["steps"]), "actions": S["n_actions"],
+            "rejects": S["rejects"], "seconds": round(time.time() - t0, 1), "model": model,
+-           "objects": list(A.names), "scorer_final": final.get("scorer_audit"), **(extra or {})}
++           "objects": list(A.names), "scorer_final": final.get("scorer_audit"), "audit_gap_cm": [a.get("microg_geom", {}).get("gap_cm") for a in audits], **(extra or {})}
+     (folder / f"{tag}episode.json").write_text(json.dumps({**res, "system": SYSTEM, "steps": S["steps"], "usage": S["usage"]},
+                                                           default=lambda x: r2(x) if hasattr(x, "__len__") else float(x)))
+     (folder / f"{tag}result.json").write_text(json.dumps(res, default=str))
+     return res
+ 
+ 
++def _skip_unread_images(rob):
++    """step() renders images that nobody reads; every real image read passes force_update=True, which still renders."""
++    def update(force=False):
++        for key, ob in rob._observables.items():
++            if force or not key.endswith(("_image", "_depth")):
++                ob.update(timestep=rob.model_timestep, obs_cache=rob._obs_cache, force=force)
++    rob._update_observables = update
++
++
+ def make_engine(task, sam3_url):
+     import yaml
+     from guava.inference.rollout_env import RolloutEngine
+@@ -109,4 +120,6 @@ def make_engine(task, sam3_url):
+     eng.cfg.stop_on_reward = False
+     eng.cfg.sim.motion_speed = 1.0
+     eng.env.cfg.motion_speed = 1.0
++    if os.environ.get("FAST_OBS", "0") == "1":
++        _skip_unread_images(eng.env.rob)
+     return eng
+diff --git a/harness/single_arm/flags.py b/harness/single_arm/flags.py
+index 7ef48d6..0fd9d48 100644
+--- a/harness/single_arm/flags.py
++++ b/harness/single_arm/flags.py
+@@ -516,3 +516,10 @@ def system_addendum(bench: str, flags) -> str:
+         s.append("- grasp may return NOT_CLOSED (the fingers stayed open). If place cannot reach the drop point it returns PLAN_FAIL "
+                  "and the object stays in the gripper.")
+     return ("\n" + "\n".join(s) + "\n") if s else ""
++
++
++import os as _os  # noqa: E402
++if _os.environ.get("MICROG_TOOLS", "0") == "1":     # measured-physics tool layer (adapters/microg_tools.py)
++    import sys as _sys  # noqa: E402
++    import microg_tools as _mt  # noqa: E402
++    _mt.install(_sys.modules[__name__])
+diff --git a/harness/single_arm/planner.py b/harness/single_arm/planner.py
+index df06783..8c447f1 100644
+--- a/harness/single_arm/planner.py
++++ b/harness/single_arm/planner.py
+@@ -1024,8 +1024,11 @@ class GuavaDriver(Driver):
+         rob = engine.env.rob
+         if task in ("push_pot", "push_basket"):
+             rob.push_directions = ["left" if k % 2 == 0 else "right"]
++        import microg
++        microg.restore(engine)
+         ep = engine.episode(k, folder / "_guava")
+         ep.reset(seed=seed)
++        self.microg = microg.apply(engine, seed)
+         self.instruction = getattr(rob, "task_instruction", None) or engine.cfg.task_name
+         self.A = GuavaAdapter(engine)
+         self.A.start_episode()
+@@ -1048,7 +1051,9 @@ class GuavaDriver(Driver):
+         return {"type": "image_url", "image_url": {"url": self.HG.img_url(np.asarray(Image.open(c["image_url"]["url"])))}}
+ 
+     def first_text(self):
+-        return f"Task: {self.instruction}\n"
++        import microg
++        n = microg.note()
++        return f"Task: {self.instruction}\n" + (n + "\n" if n else "")
+ 
+     def budget_text(self, el, S):
+         return f"\nCalls used: {S['n_actions']}/{self.cap}."
+@@ -1065,7 +1070,7 @@ class GuavaDriver(Driver):
+     def finish(self, S, model, t0):
+         S2 = {**S, "instruction": self.instruction, "prefix": ""}
+         res = self.HG._finish(self.engine, self.task, self.A, S2, self.folder, model, self.seed, self.k, t0,
+-                              extra={"harness": "unified"})
++                              extra={"harness": "unified", "microg": self.microg})
+         return res
+ 
+ 
