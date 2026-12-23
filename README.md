@@ -8,6 +8,7 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 | `microg/` | Microgravity mode for the Guava scenes, and tools that measure contact and motion instead of assuming gravity |
 | `patches/` | Our changes to TinyAstral |
 | `scripts/` | Servers, episode collection, outcome-prediction probe, alternative-action test |
+| `robolab/` | Runs the unchanged TinyAstral planner and tools in [RoboLab](https://github.com/NVlabs/RoboLab) (Isaac Sim, DROID robot) |
 | `viewer/` | Browse all episodes by failure type, step by step |
 | `tests/sim_test.py` | Tool test without a GPU or a model |
 
@@ -37,6 +38,17 @@ ln -s ../runs/wm viewer/runs && python3 viewer/build.py && python3 -m http.serve
 ```
 
 `MICROG=0|still|drift` selects gravity, `MICROG_TOOLS=1` the measured-physics tools.
+
+## RoboLab
+
+Needs one RTX GPU with RT cores. `$R` (default `~/robolab_ws`) holds `RoboLab` with its `.venv`, `tinyastral/repo`, `env-llm` (vLLM), `env-sam` with `sam3src` (SAM3), `extra` (transforms3d) and `weights`.
+
+```bash
+G=0 robolab/servers.sh
+G=0 robolab/run.sh $PWD/runs/banana BananaInBowlTask
+```
+
+Add `--calls $PWD/robolab/banana_calls.json` to test the tools without the model. The planner sees one camera; scene, time limit and success check are RoboLab's own. Checked so far on `BananaInBowlTask` only (one episode).
 
 ## Licences
 

@@ -1,0 +1,1 @@
+[["locate",{"objects":["banana","red bowl"]}],["grasp",{"object":"banana"}],["place",{"object":"banana","ref":"red bowl","relation":"in"}],["done",{"checks":[["in","banana","red bowl"],["released","banana"]]}]]
