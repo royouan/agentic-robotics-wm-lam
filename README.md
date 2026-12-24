@@ -23,11 +23,14 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 | RoboLab | Do the TinyAstral tools run in another simulator and robot? | `robolab/` | one task checked |
 | LIBERO-PRO reproduction | Does the released 4B reach its reported success rate here? | `tinyrl/grpo/run_fast.sh` | run on two machines |
 | Repeated attempts | How often does the unchanged 4B succeed at least once in 8 tries? | `tinyrl/grpo/signal.sh` | run on two machines |
-| Vanilla GRPO | Does plain GRPO with LoRA raise the success rate? Two learning rates | `tinyrl/grpo/loop.py`, `train.py` | trained, repeat evaluation pending |
+| Vanilla GRPO | Does plain GRPO with LoRA raise the success rate? Two learning rates | `tinyrl/grpo/loop.py`, `train.py` | evaluated on two machines: above the original model for one learning rate, the other still running |
 | Layer reuse, untrained | Does running some middle layers twice help without training? | `tinyrl/mkloop.py`, `grpo/loopB.sh` | run |
-| Layer reuse, trained | Do repeated layers that start as an exact copy of the original output help after training on the model's own successes? | `grpo/loopB.sh`, `train_sft.py` | trained, evaluation running |
+| Layer reuse, trained | Do repeated layers that start as an exact copy of the original output help after training on the model's own successes? | `grpo/loopB.sh`, `train_sft.py` | evaluated: no clear gain |
 | Self-exploration | Does training on its own successes, then exploring again, turn "sometimes solved" into "solved"? | `grpo/climb.sh` | running |
 | Focused GRPO | Does GRPO work better on 16 tasks than on 150? | `grpo/focus.sh` | queued |
+| Hints, LIBERO-90 | Does the 4B succeed more often when it sees its own successful attempt, as a whole or one next call at a time? | `grpo/l90.sh`, `hint90.sh` | code ready |
+
+The GRPO, layer reuse and self-exploration runs so far train on LIBERO-PRO tasks (other initial states than the evaluation). TinyAstral itself uses only LIBERO-90 for training, so these runs are not a like-for-like comparison with it. The next experiments train on LIBERO-90.
 
 Evaluation rules for LIBERO-PRO: training uses initial states 10-39 only. Methods are compared on states 2 and 3. The official states 0 and 1 are kept for the final test. Trained models are compared with the original model served the same way (with an all-zero LoRA), because the serving path alone can change the score.
 
@@ -87,6 +90,9 @@ python3 -u tinyrl/grpo/loop.py signal pilot1n_sig --par 12
 python3 -u tinyrl/grpo/loop.py train grpo --rounds 8 --lr 1e-4 --ranks 1 --par 12
 python3 -u tinyrl/grpo/loop.py eval grpo --model r8 --states 2 3 --par 12
 bash tinyrl/grpo/loopB.sh
+cp -r repo_fast repo_l90 && python3 tinyrl/grpo/patch_l90.py repo_l90/harness/adapters/env_libero.py
+bash tinyrl/grpo/l90.sh      # tries on LIBERO-90, one fixed scene per state
+bash tinyrl/grpo/hint90.sh   # no hint / whole attempt / next call
 bash tinyrl/grpo/climb.sh
 ```
 
