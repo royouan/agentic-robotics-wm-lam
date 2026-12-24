@@ -1,3 +1,45 @@
+diff --git a/harness/adapters/adapter_libero.py b/harness/adapters/adapter_libero.py
+index e37b74e..90cbbf7 100644
+--- a/harness/adapters/adapter_libero.py
++++ b/harness/adapters/adapter_libero.py
+@@ -171,6 +171,8 @@ class LiberoAdapter:
+     def start_episode(self):
+         E = self.E
+         E.env.reset()
++        import env_libero
++        env_libero.skip_unread_images(E.env.env)
+         E.env.set_init_state(E.init_state)
+         e = E.env.env
+         E.sim, E.robot = e.sim, e.robots[0]
+diff --git a/harness/adapters/env_libero.py b/harness/adapters/env_libero.py
+index dc8bc1d..8029ad1 100644
+--- a/harness/adapters/env_libero.py
++++ b/harness/adapters/env_libero.py
+@@ -54,6 +54,16 @@ def split(index_or_name):
+     return pro.split_index(int(s))
+ 
+ 
++def skip_unread_images(e):
++    """FAST_OBS=1: do not render the per-step 128 px camera images (the harness renders its own views and never reads them).
++    Every env.reset() builds the observables again, so this must follow each reset."""
++    if os.environ.get("FAST_OBS", "0") == "1":
++        for k, o in e._observables.items():
++            if k.endswith(("_image", "_depth")):
++                o.set_enabled(False)
++                o.set_active(False)
++
++
+ class LiberoEnv(C.PortEnv):
+     bench = "libero"
+     overview_cam = "agentview"
+@@ -89,6 +99,7 @@ class LiberoEnv(C.PortEnv):
+         self.env.reset()
+         self.env.set_init_state(self.init_state)
+         e = self.env.env
++        skip_unread_images(e)
+         self.sim = e.sim
+         self.robot = e.robots[0]
+         self._g = -1.0
 diff --git a/harness/adapters/guava_protocol.py b/harness/adapters/guava_protocol.py
 index 5147265..f416283 100644
 --- a/harness/adapters/guava_protocol.py

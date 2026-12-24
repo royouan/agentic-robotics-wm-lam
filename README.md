@@ -8,9 +8,28 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 | `microg/` | Microgravity mode for the Guava scenes, and tools that measure contact and motion instead of assuming gravity |
 | `patches/` | Our changes to TinyAstral |
 | `scripts/` | Servers, episode collection, outcome-prediction probe, alternative-action test |
+| `tinyrl/` | Raising TinyAstral-4B on LIBERO-PRO: GRPO, layer reuse, self-exploration |
 | `robolab/` | Runs the unchanged TinyAstral planner and tools in [RoboLab](https://github.com/NVlabs/RoboLab) (Isaac Sim, DROID robot) |
 | `viewer/` | Browse all episodes by failure type, step by step |
 | `tests/sim_test.py` | Tool test without a GPU or a model |
+
+## Experiments
+
+| Experiment | Question | Code | Status |
+|---|---|---|---|
+| Outcome prediction | Does the planner know what its next tool call will do? | `scripts/probe.py` | run |
+| Alternative actions | Would a different tool call have worked in the same state? | `scripts/alt.sh` | run |
+| Microgravity | Does the harness still work without gravity? | `microg/` | pilot run |
+| RoboLab | Do the TinyAstral tools run in another simulator and robot? | `robolab/` | one task checked |
+| LIBERO-PRO reproduction | Does the released 4B reach its reported success rate here? | `tinyrl/grpo/run_fast.sh` | run on two machines |
+| Repeated attempts | How often does the unchanged 4B succeed at least once in 8 tries? | `tinyrl/grpo/signal.sh` | run on two machines |
+| Vanilla GRPO | Does plain GRPO with LoRA raise the success rate? Two learning rates | `tinyrl/grpo/loop.py`, `train.py` | trained, repeat evaluation pending |
+| Layer reuse, untrained | Does running some middle layers twice help without training? | `tinyrl/mkloop.py`, `grpo/loopB.sh` | run |
+| Layer reuse, trained | Do repeated layers that start as an exact copy of the original output help after training on the model's own successes? | `grpo/loopB.sh`, `train_sft.py` | trained, evaluation running |
+| Self-exploration | Does training on its own successes, then exploring again, turn "sometimes solved" into "solved"? | `grpo/climb.sh` | running |
+| Focused GRPO | Does GRPO work better on 16 tasks than on 150? | `grpo/focus.sh` | queued |
+
+Evaluation rules for LIBERO-PRO: training uses initial states 10-39 only. Methods are compared on states 2 and 3. The official states 0 and 1 are kept for the final test. Trained models are compared with the original model served the same way (with an all-zero LoRA), because the serving path alone can change the score.
 
 ## Setup
 
@@ -49,6 +68,29 @@ G=0 robolab/run.sh $PWD/runs/banana BananaInBowlTask
 ```
 
 Add `--calls $PWD/robolab/banana_calls.json` to test the tools without the model. The planner sees one camera; scene, time limit and success check are RoboLab's own. Checked so far on `BananaInBowlTask` only (one episode).
+
+## LIBERO-PRO training (`tinyrl/`)
+
+The work folder needs `weights/4b`, `weights/sam3.pt`, `pp/vv` (vLLM environment), `pp/sam` (SAM3 environment), `trainenv` (PyTorch, transformers, peft), `libero/` (`venv`, `LIBERO`, `motormind`, `RoboDawn`, installed as in TinyAstral's `docs/benchmarks/libero_pro.md`), `guava/`, and `repo_fast`:
+
+```bash
+cp -r repo repo_fast
+python3 tinyrl/grpo/patch_temp.py repo_fast/harness/single_arm/planner.py
+python3 tinyrl/grpo/patch_rec.py repo_fast/harness/single_arm/planner.py
+```
+
+Every step resumes where it stopped. One GPU per `LANE`.
+
+```bash
+export LANE=0; . tinyrl/grpo/env_grpo.sh; bash tinyrl/grpo/up.sh
+python3 -u tinyrl/grpo/loop.py signal pilot1n_sig --par 12
+python3 -u tinyrl/grpo/loop.py train grpo --rounds 8 --lr 1e-4 --ranks 1 --par 12
+python3 -u tinyrl/grpo/loop.py eval grpo --model r8 --states 2 3 --par 12
+bash tinyrl/grpo/loopB.sh
+bash tinyrl/grpo/climb.sh
+```
+
+`loopB.sh`, `climb.sh` and `focus.sh` read the recorded attempts from `runs/pilot1n_sig` (the output of the `signal` step). `climb.sh` runs after `loopB.sh`.
 
 ## Licences
 

@@ -16,3 +16,8 @@
 *kubeconfig*
 __pycache__/
 .DS_Store
+/repo_fast/
+/libero/
+/trainenv/
+/pp/
+/tmp/
