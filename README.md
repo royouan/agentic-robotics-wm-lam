@@ -23,11 +23,11 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 | RoboLab | Do the TinyAstral tools run in another simulator and robot? | `robolab/` | one task checked |
 | LIBERO-PRO reproduction | Does the released 4B reach its reported success rate here? | `tinyrl/grpo/run_fast.sh` | run on two machines |
 | Repeated attempts | How often does the unchanged 4B succeed at least once in 8 tries? | `tinyrl/grpo/signal.sh` | run on two machines |
-| Vanilla GRPO | Does plain GRPO with LoRA raise the success rate? Two learning rates | `tinyrl/grpo/loop.py`, `train.py` | evaluated on two machines: above the original model for one learning rate, the other still running |
+| Vanilla GRPO | Does plain GRPO with LoRA raise the success rate? Two learning rates | `tinyrl/grpo/loop.py`, `train.py` | evaluated on two machines |
 | Layer reuse, untrained | Does running some middle layers twice help without training? | `tinyrl/mkloop.py`, `grpo/loopB.sh` | run |
 | Layer reuse, trained | Do repeated layers that start as an exact copy of the original output help after training on the model's own successes? | `grpo/loopB.sh`, `train_sft.py` | evaluated: no clear gain |
 | Self-exploration | Does training on its own successes, then exploring again, turn "sometimes solved" into "solved"? | `grpo/climb.sh` | running |
-| Focused GRPO | Does GRPO work better on 16 tasks than on 150? | `grpo/focus.sh` | queued |
+| Focused GRPO | Does GRPO work better on 16 tasks than on 150? | `grpo/focus.sh` | running |
 | Hints, LIBERO-90 | Does the 4B succeed more often when it sees its own successful attempt, as a whole or one next call at a time? | `grpo/l90.sh`, `hint90.sh` | code ready |
 
 The GRPO, layer reuse and self-exploration runs so far train on LIBERO-PRO tasks (other initial states than the evaluation). TinyAstral itself uses only LIBERO-90 for training, so these runs are not a like-for-like comparison with it. The next experiments train on LIBERO-90.
