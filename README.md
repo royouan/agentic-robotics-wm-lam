@@ -29,6 +29,9 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 | Self-exploration | Does training on its own successes, then exploring again, turn "sometimes solved" into "solved"? | `grpo/climb.sh` | running |
 | Focused GRPO | Does GRPO work better on 16 tasks than on 150? | `grpo/focus.sh` | running |
 | Hints, LIBERO-90 | Does the 4B succeed more often when it sees its own successful attempt, as a whole or one next call at a time? | `grpo/l90.sh`, `hint90.sh` | code ready |
+| Changing one call | Return to the same moment, run other calls of the same 4B, confirm the chosen one on fresh runs: how much does one better call help? | `tinyrl/branch/branch.py` | run; results after publication |
+| Per-call credit | GRPO plus a loss on calls whose success rate was measured | `tinyrl/branch/train_call.py` | trainer ready, not evaluated |
+| GRPO on LIBERO-90 | 72 training tasks, 18 development tasks never trained on, two seeds | `tinyrl/grpo/patch_loop90.py` | training |
 
 The GRPO, layer reuse and self-exploration runs so far train on LIBERO-PRO tasks (other initial states than the evaluation). TinyAstral itself uses only LIBERO-90 for training, so these runs are not a like-for-like comparison with it. The next experiments train on LIBERO-90.
 
