@@ -32,8 +32,9 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 | Changing one call | Return to the same moment, run other calls of the same 4B, confirm the chosen one on fresh runs: how much does one better call help? | `tinyrl/branch/branch.py` | run; results after publication |
 | Per-call credit | GRPO plus a loss on calls whose success rate was measured | `tinyrl/branch/train_call.py` | trainer ready, not evaluated |
 | GRPO on LIBERO-90 | 72 training tasks, 18 development tasks never trained on, two seeds | `tinyrl/grpo/patch_loop90.py` | two seeds evaluated; results after publication |
-| Grasp and place together | Does choosing the grasp and the place jointly find more than choosing the grasp alone, at the same number of trials? | `tinyrl/branch2/branch2.py` | running |
+| Grasp and place together | Does choosing the grasp and the place jointly find more than choosing the grasp alone, at the same number of trials? | `tinyrl/branch2/branch2.py` | run; no conclusion under the rule fixed beforehand |
 | What a call does physically | Label recorded calls by replaying them, then test whether the frozen 4B tells good calls from bad ones on unseen tasks | `tinyrl/physics/labels.py`, `feats.py`, `probe.py` | run; did not meet the rule fixed beforehand |
+| New training tasks | Make hundreds of new, physically checked tasks from the LIBERO-90 scenes, none sharing a goal, sentence or layout with the evaluation, and run GRPO on new ones every round | `tinyrl/variants/make.py`, `check.py` | run, one seed; did not help, stopped by the rule fixed beforehand |
 
 The GRPO, layer reuse and self-exploration runs so far train on LIBERO-PRO tasks (other initial states than the evaluation). TinyAstral itself uses only LIBERO-90 for training, so these runs are not a like-for-like comparison with it. The next experiments train on LIBERO-90.
 
