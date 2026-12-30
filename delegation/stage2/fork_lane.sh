@@ -1,0 +1,12 @@
+#!/bin/bash
+# stage 2 pilot on one GPU, own servers. usage: fork_lane.sh LANE   needs stage2/FORK_PASS; stage2/STOP ends it after the running episodes
+R=$HOME/y/microg_stage2; cd ~/y/microg; L=$1; exec 9> $R/stage2/fork_lane_$L.lock; flock -n 9 || { echo "already running"; exit 1; }; [ -f $R/stage2/FORK_PASS ] || { echo "LANEFAIL no FORK_PASS"; exit 1; }
+[ $(nvidia-smi -i $L --query-gpu=memory.used --format=csv,noheader,nounits) -lt 5000 ] || { echo "LANEFAIL GPU $L in use"; exit 1; }
+export LANE=$L; . nhn/grpo/env_grpo.sh; cd ~/y/microg; export CUDA_VISIBLE_DEVICES=$L; G=$HOME/y/guava9; O=$R/logs; Q=$((8630 + L * 10)); S=$((8234 + L * 10)); PIDS=; down() { for p in $PIDS; do kill -- -$p 2>/dev/null; done; }; trap down EXIT; fail() { echo "LANEFAIL $* $(date)"; exit 1; }
+for p in $Q $((Q + 1)) $S $((S + 1)) $((S + 2)); do (echo > /dev/tcp/127.0.0.1/$p) 2>/dev/null && fail "port $p"; done; SAMS=
+for p in $S $((S + 1)) $((S + 2)); do SAMS=$SAMS${SAMS:+,}$p; OMP_NUM_THREADS=2 setsid $G/repo/.venv-sam3/bin/python -u repo_fast/perception/sam3_srv.py --port $p --ckpt $G/hf/hub/models--facebook--sam3/snapshots/3c879f39826c281e95690f02c7821c4de09afae7/sam3.pt > $O/sam-$p.log 2>&1 < /dev/null 9>&- & PIDS="$PIDS $!"; done
+C=$(dirname $(dirname $(ls $P/vv/lib/python*/site-packages/nvidia/cu*/bin/nvcc | head -1)))
+serve() { VLLM_WORKER_MULTIPROC_METHOD=spawn OMP_NUM_THREADS=4 VLLM_USE_FLASHINFER_SAMPLER=0 CUDA_HOME=$C PATH=$P/vv/bin:$C/bin:$PATH setsid $P/vv/bin/vllm serve $2 --served-model-name qwen --host 127.0.0.1 --port $1 --dtype bfloat16 --max-model-len 32768 --max-num-seqs 16 --gpu-memory-utilization 0.2 --kv-cache-memory-bytes 10G --attention-backend FLASH_ATTN --mm-encoder-attn-backend FLASH_ATTN --limit-mm-per-prompt '{"image":8}' > $O/vllm-$1.log 2>&1 < /dev/null 9>&- & local p=$!; PIDS="$PIDS $p"; for i in $(seq 200); do curl -s -m 3 -o /dev/null 127.0.0.1:$1/v1/models && return 0; kill -0 $p 2>/dev/null || return 1; sleep 3; done; return 1; }
+serve $Q $W/base4b || fail "server base4b"; serve $((Q + 1)) $W/4b || fail "server ta4b"
+for p in ${SAMS//,/ }; do for i in $(seq 90); do curl -s -m 3 -o /dev/null 127.0.0.1:$p/health && break; [ $i = 90 ] && fail "SAM3 $p"; sleep 2; done; done
+. bench/tools/env_rt.sh; export CUDA_VISIBLE_DEVICES=$L SAMS PAR=${PAR:-6} URLS=base4b=http://127.0.0.1:$Q/v1,ta4b=http://127.0.0.1:$((Q + 1))/v1 OUT=$R/runs/stage2 TINYASTRAL_OUT=$R/runs FORK_SEEDS=$R/runs/fork_dev_seeds; echo "lane $L up $(date)"; $PY $R/stage2/run_fork.py 9>&-; echo "LANEDONE $L $(date)"

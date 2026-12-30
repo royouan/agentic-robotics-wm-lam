@@ -1,0 +1,2 @@
+# environment of the RoboTwin processes on the GPU 7 pod
+export BW=${TA_ROOT:-$HOME/y/microg}/bench; export E=$BW/env_rt PY=$BW/env_rt/bin/python ROBODAWN_REPO=$BW/src/RoboDawn CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0} VK_ICD_FILENAMES=/etc/vulkan/icd.d/nvidia_icd.json TMPDIR=$BW/tmp MPLCONFIGDIR=$BW/cache/mpl PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 PYTHONUNBUFFERED=1 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2 HF_HUB_OFFLINE=1 WARP_CACHE_PATH=$BW/cache/warp TORCH_EXTENSIONS_DIR=$BW/cache/torch_ext; unset DISPLAY

@@ -10,6 +10,8 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 | `scripts/` | Servers, episode collection, outcome-prediction probe, alternative-action test |
 | `tinyrl/` | Raising TinyAstral-4B on LIBERO-PRO: GRPO, layer reuse, self-exploration |
 | `robolab/` | Runs the unchanged TinyAstral planner and tools in [RoboLab](https://github.com/NVlabs/RoboLab) (Isaac Sim, DROID robot) |
+| `robotwin/` | RoboTwin-50 (bimanual) evaluation of all trained models with the unmodified TinyAstral harness |
+| `delegation/` | Adaptive delegation: at which decision points should the harness decide instead of the planner? |
 | `viewer/` | Browse all episodes by failure type, step by step |
 | `tests/sim_test.py` | Tool test without a GPU or a model |
 
@@ -35,6 +37,10 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 | Grasp and place together | Does choosing the grasp and the place jointly find more than choosing the grasp alone, at the same number of trials? | `tinyrl/branch2/branch2.py` | run; no conclusion under the rule fixed beforehand |
 | What a call does physically | Label recorded calls by replaying them, then test whether the frozen 4B tells good calls from bad ones on unseen tasks | `tinyrl/physics/labels.py`, `feats.py`, `probe.py` | run; did not meet the rule fixed beforehand |
 | New training tasks | Make hundreds of new, physically checked tasks from the LIBERO-90 scenes, none sharing a goal, sentence or layout with the evaluation, and run GRPO on new ones every round | `tinyrl/variants/make.py`, `check.py` | run, one seed; did not help, stopped by the rule fixed beforehand |
+| RoboTwin-50 evaluation | Do the models trained on LIBERO also do better on 50 two-arm tasks they never trained on? Same episodes for every model | `robotwin/rt.py`, `stage1c.sh` | run; results after publication |
+| Delegation, stage 0 | At which decision points (placing, recovery, ending) do logged episodes fail, and what could the harness have seen? | `delegation/stage0/` | run; results after publication |
+| Delegation, stage 1 | Save an episode in the middle, restore it, go on: does it continue like the original? | `delegation/stage1/` | run three times; the last two did not meet the rule fixed beforehand (10 of 12 states) |
+| Delegation, stage 2 | From the same restored state, does it help if the harness decides instead of the planner, and does distillation change the answer? | `delegation/stage2/` | code ready, not run |
 
 The GRPO, layer reuse and self-exploration runs so far train on LIBERO-PRO tasks (other initial states than the evaluation). TinyAstral itself uses only LIBERO-90 for training, so these runs are not a like-for-like comparison with it. The next experiments train on LIBERO-90.
 
@@ -103,6 +109,20 @@ bash tinyrl/grpo/climb.sh
 ```
 
 `loopB.sh`, `climb.sh` and `focus.sh` read the recorded attempts from `runs/pilot1n_sig` (the output of the `signal` step). `climb.sh` runs after `loopB.sh`.
+
+## RoboTwin and delegation (`robotwin/`, `delegation/`)
+
+`TA_ROOT` is the work folder of the section above; RoboTwin goes to `$TA_ROOT/bench`. The scripts expect this repository's `robotwin/` as `$TA_ROOT/bench/tools`.
+
+```bash
+for p in code env curobo assets; do bash robotwin/setup.sh $p; done
+LANE=0 bash robotwin/stage1c.sh 0-3 13                 # all models, episodes 0-3
+python3 delegation/stage0/extract.py --root $TA_ROOT   # logs -> decision points
+cp -r delegation/stage2/{harness,eval,tests} $TA_ROOT/bench/repo/   # new files only, nothing is overwritten
+cd $TA_ROOT/bench/repo && python tests/test_fork.py    # no GPU needed
+```
+
+Stage 2 uses development seeds (50000-59999) and 35 tasks; the other 15 tasks and the official evaluation episodes stay unseen. States with an object in a gripper are skipped, because grip contacts cannot be saved. Both options always start from the restored state, never from the original run.
 
 ## Licences
 

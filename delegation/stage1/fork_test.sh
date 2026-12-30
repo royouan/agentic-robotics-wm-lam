@@ -1,0 +1,15 @@
+#!/bin/bash
+# restore test of the new code. GPU 0 (its evaluation ended). three model servers that each handle ONE request at a time, no prefix cache; every state always uses the same server
+cd ~/y/microg; exec 9> ~/y/microg_stage2/stage2/fork_test.lock; flock -n 9 || { echo "already running"; exit 1; }
+[ $(nvidia-smi -i 0 --query-gpu=memory.used --format=csv,noheader,nounits) -lt 5000 ] || { echo "TESTFAIL GPU 0 in use"; exit 1; }
+export LANE=0; . nhn/grpo/env_grpo.sh; cd ~/y/microg; export CUDA_VISIBLE_DEVICES=0; G=$HOME/y/guava9; L=$HOME/y/microg_stage2/logs; mkdir -p $L; PIDS=; down() { for p in $PIDS; do kill -- -$p 2>/dev/null; done; }; trap down EXIT; fail() { echo "TESTFAIL $* $(date)"; exit 1; }
+for p in 8610 8611 8612 8214 8215 8216; do (echo > /dev/tcp/127.0.0.1/$p) 2>/dev/null && fail "port $p is taken"; done
+for p in 8214 8215 8216; do OMP_NUM_THREADS=2 setsid $G/repo/.venv-sam3/bin/python -u repo_fast/perception/sam3_srv.py --port $p --ckpt $G/hf/hub/models--facebook--sam3/snapshots/3c879f39826c281e95690f02c7821c4de09afae7/sam3.pt > $L/sam-$p.log 2>&1 < /dev/null 9>&- & PIDS="$PIDS $!"; done
+C=$(dirname $(dirname $(ls $P/vv/lib/python*/site-packages/nvidia/cu*/bin/nvcc | head -1))); V=
+for q in 8610 8611 8612; do VLLM_ALLOW_RUNTIME_LORA_UPDATING=True VLLM_WORKER_MULTIPROC_METHOD=spawn OMP_NUM_THREADS=4 VLLM_USE_FLASHINFER_SAMPLER=0 CUDA_HOME=$C PATH=$P/vv/bin:$C/bin:$PATH setsid $P/vv/bin/vllm serve $W/4b --served-model-name qwen --host 127.0.0.1 --port $q --dtype bfloat16 --max-model-len 32768 --max-num-seqs 1 --no-enable-prefix-caching --gpu-memory-utilization 0.15 --kv-cache-memory-bytes 6G --attention-backend FLASH_ATTN --mm-encoder-attn-backend FLASH_ATTN --limit-mm-per-prompt '{"image":8}' --enable-lora --max-lora-rank 16 --max-loras 1 > $L/vllm-$q.log 2>&1 < /dev/null 9>&- & V="$V $!"; PIDS="$PIDS $!"; done
+for q in 8610 8611 8612; do for i in $(seq 200); do curl -s -m 3 -o /dev/null 127.0.0.1:$q/v1/models && break; for v in $V; do kill -0 $v 2>/dev/null || fail "model server"; done; [ $i = 200 ] && fail "model server too slow"; sleep 3; done
+curl -s -m 120 -X POST 127.0.0.1:$q/v1/load_lora_adapter -H 'Content-Type: application/json' -d "{\"lora_name\": \"ta4b\", \"lora_path\": \"$T/runs/zero90/adapters/zero\"}"; echo; done
+for p in 8214 8215 8216; do for i in $(seq 90); do curl -s -m 3 -o /dev/null 127.0.0.1:$p/health && break; [ $i = 90 ] && fail "SAM3 $p"; sleep 2; done; done
+. bench/tools/env_rt.sh; export CUDA_VISIBLE_DEVICES=0 HARNESS_WALL=3600 OUT2=$HOME/y/microg_stage2/stage2/out_fork TINYASTRAL_OUT=$HOME/y/microg_stage2/stage2/out_fork/_harness; mkdir -p $OUT2; cd ~/y/microg_stage2/bench/repo; echo "test starts $(date)"
+WP=; k=0; for d in ~/y/microg/stage2/out/DP*/controls.json; do i=$(basename $(dirname $d)); PERC_SAM3=http://127.0.0.1:$((8214 + k % 3)) timeout 5400 $PY ../../stage2/fork_test.py $i --url http://127.0.0.1:$((8610 + k % 3))/v1 > $OUT2/$i.log 2>&1 9>&- & WP="$WP $!"; k=$((k + 1)); done; wait $WP
+cd ~/y/microg/stage2; python3 verdict.py $OUT2; echo "FORKTESTDONE $(date)"
