@@ -1,0 +1,36 @@
+source episodes {'ta4b': 173, 'base4b': 173}, continuations 776, invalid 20
+run twice from the same state: same calls 6/63, same result 57/63
+
+== DP2_place
+  base4b   local  planner  22.9  harness  27.1  delta   +4.2 [ -13.0,  +22.2]  rescued 6 broken 4  n 48 tasks 14
+  ta4b     local  planner  23.5  harness  35.3  delta  +11.8 [  -3.7,  +27.4]  rescued 9 broken 3  n 51 tasks 14
+  H1  D local    -8.3 [ -26.8,   +9.1]  n 48
+  base4b   strict planner  12.5  harness   8.3  delta   -4.2 [ -17.4,   +8.7]  rescued 2 broken 4  n 48 tasks 14
+  ta4b     strict planner  27.5  harness  21.6  delta   -5.9 [ -26.7,  +13.3]  rescued 6 broken 9  n 51 tasks 14
+  H1  D strict   +2.1 [ -18.9,  +24.5]  n 48
+
+== DP3_grasp
+  base4b   local  planner  42.9  harness  52.4  delta   +9.5 [  -8.8,  +25.7]  rescued 18 broken 10  n 84 tasks 26
+  ta4b     local  planner  51.6  harness  60.2  delta   +8.6 [  -5.8,  +24.4]  rescued 20 broken 12  n 93 tasks 26
+  H1  D local    +0.0 [ -21.8,  +19.6]  n 83   <- PRIMARY
+  base4b   strict planner   4.8  harness   4.8  delta   +0.0 [  -6.3,   +6.1]  rescued 2 broken 2  n 84 tasks 26
+  ta4b     strict planner  15.1  harness  14.0  delta   -1.1 [ -11.6,   +9.2]  rescued 6 broken 7  n 93 tasks 26
+  H1  D strict   +1.2 [ -10.4,  +13.9]  n 83
+
+== DP4_done
+  base4b   strict planner  56.7  harness  33.3  delta  -23.3 [ -41.7,   -8.0]  rescued 0 broken 7  n 30 tasks 14
+  ta4b     strict planner  59.4  harness  59.4  delta   +0.0 [  +0.0,   +0.0]  rescued 0 broken 0  n 32 tasks 14
+  H1  D strict  -23.3 [ -41.9,   -8.1]  n 30
+
+== whole-episode value, strict success, points
+  base4b   DP2_place  fires 17.9%  always harness  +0.0  best fixed  +0.0  rule  +0.0  oracle  +0.6   rule on all states: calls_left <= 23
+  base4b   DP3_grasp  fires 43.9%  always harness  +0.0  best fixed  -0.9  rule  -0.9  oracle  +0.9   rule on all states: calls_left > 25
+  base4b   DP4_done   fires  2.3%  always harness  +0.0  best fixed  +0.0  rule  +0.0  oracle  +0.0   rule on all states: never
+  base4b   TOTAL                   always harness  +0.0  best fixed  -0.9  rule  -0.9  oracle  +1.5
+  ta4b     DP2_place  fires 11.6%  always harness  -0.6  best fixed  +0.0  rule  -0.6  oracle  +1.2   rule on all states: fell_over = True
+  ta4b     DP3_grasp  fires 25.4%  always harness  -1.2  best fixed  -1.2  rule  -1.7  oracle  +1.2   rule on all states: calls_left > 28
+  ta4b     DP4_done   fires 16.2%  always harness  +0.0  best fixed  +0.0  rule  +0.0  oracle  +0.0   rule on all states: never
+  ta4b     TOTAL                   always harness  -1.7  best fixed  -1.2  rule  -2.3  oracle  +2.3
+
+(points are added as if they never met in one episode, so TOTAL is optimistic)
+GATES  H1 no | adaptive rule for ta4b: -2.3 vs best fixed -1.2, needs >= +5.0 and better: no

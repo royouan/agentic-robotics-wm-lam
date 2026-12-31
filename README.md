@@ -42,7 +42,7 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 |---|---|
 | 틀린 "빗나감" 보고 하나가 이미 끝난 일을 다시 하게 만든다 (다시 한 비율 1.2% → 50.0%) | 모델은 하네스의 말을 크게 믿는다. **보고 방식**을 바꿀 이유가 있다 |
 | 증류 전후 두 모델이 모두 크게 속는다. 둘의 차이는 미결정 | 모델마다 다른 하네스가 필요한지는 **아직 모른다** |
-| 하네스가 대신 행동하는 규칙은 기준 미달 (+1.6점, 기준 +5점) | **"누가 행동하나"를 바꾸는 방향은 접는다** |
+| 하네스가 대신 행동하는 규칙은 기준 미달 (+0.8점, 기준 +5점) | **"누가 행동하나"를 바꾸는 방향은 접는다** |
 | 실제 로그에서 끝난 일을 "빗나감"으로 잘못 보고한 에피소드는 2.7%, **실패했는데 완료로 통과시킨 에피소드는 20.7%** (표 1) | **틀린 합격을 잡는 것이 먼저다.** 틀린 "빗나감"만 고쳐서는 많이 오를 수 없다 |
 
 ### 동적 할당: 매 순간 알맞은 방식을 고른다
@@ -139,7 +139,7 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 - [ ] 같은 방식으로 도구 할당 파일럿 하기
 - [ ] 불일치율로 본 실험에 필요한 장면 수를 다시 계산하기
 
-**종료 판정부터 시험하는 이유:** 지금까지 두 모델의 반응이 가장 다르게 나온 요소입니다. 실험 C에서 완료를 한 번 거절했을 때 성공률이 `base4b`는 23.8%p, `ta4b`는 2.4%p 떨어졌습니다(차이 −21.4 [−42.2, −2.5], 주 분석이 아니며 상태 42개). 반대로 `ta4b`에는 실패를 완료로 통과시킨 에피소드가 많아 추가 확인이 도움이 될 수 있습니다.
+**종료 판정부터 시험하는 이유:** 지금까지 두 모델의 반응이 가장 다르게 나온 요소입니다. 실험 C에서 완료를 한 번 거절했을 때 성공률이 `base4b`는 23.6%p, `ta4b`는 1.4%p 떨어졌습니다(차이 −22.2 [−37.5, −7.9], 주 분석이 아니며 비교한 상태 72개). 반대로 `ta4b`에는 실패를 완료로 통과시킨 에피소드가 많아 추가 확인이 도움이 될 수 있습니다.
 
 **다음 단계로 가는 기준:** 동적 규칙이 적어도 한 모델에서 두 고정 방식보다 높고, 다른 모델에서 더 나쁘지 않을 것. 아니면 1단계의 원인 분류를 보고 규칙이나 요소를 바꿔 파일럿을 한 번만 더 합니다. 그래도 아니면 동적 하네스라는 방향을 다시 정합니다.
 
@@ -199,7 +199,7 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 #### 따로 보완할 것
 
 - [ ] 틀린 보고가 최종 성공률까지 떨어뜨리는지 새 장면에서 재확인하기 (첫 실험에서는 하락, 대조 실험에서는 미결정)
-- [ ] Stage 2에서 아직 합치지 못한 에피소드 350개의 결과 합치기
+- [x] Stage 2에서 아직 합치지 못한 에피소드 350개의 결과 합치기
 
 ### 채워야 할 결과 표
 
@@ -263,7 +263,7 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 | ta4b | 0% (정의상) | – | – | – |
 | 27B | 0% (정의상) | – | – | – |
 
-추가 검사는 이미 성공한 상태에도 똑같이 적용해, 성공을 망치는 비율을 함께 잽니다. 실험 C에서 완료를 한 번 거절했을 때 `base4b`의 성공률은 23.8%p 떨어졌습니다.
+추가 검사는 이미 성공한 상태에도 똑같이 적용해, 성공을 망치는 비율을 함께 잽니다. 실험 C에서 완료를 한 번 거절했을 때 `base4b`의 성공률은 23.6%p 떨어졌습니다.
 
 **표 4. 최종 평가 (주 결과)** 처음 보는 작업의 성공률
 
@@ -352,7 +352,7 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 | RoboTwin-50 evaluation | Do the models trained on LIBERO also do better on 50 two-arm tasks they never trained on? Same episodes for every model | `robotwin/rt.py`, `stage1c.sh` | run; results after publication |
 | Delegation, stage 0 | At which decision points (placing, recovery, ending) do logged episodes fail, and what could the harness have seen? | `delegation/stage0/` | run; results after publication |
 | Delegation, stage 1 | Save an episode in the middle, restore it, go on: does it continue like the original? | `delegation/stage1/` | run three times; the last two did not meet the rule fixed beforehand (10 of 12 states); [results (Korean)](delegation/RESULTS.md) |
-| Delegation, stage 2 | From the same restored state, does it help if the harness decides instead of the planner, and does distillation change the answer? | `delegation/stage2/` | run on the development seeds; did not meet the rules fixed beforehand; part of the states still to come; [results (Korean)](delegation/RESULTS.md) |
+| Delegation, stage 2 | From the same restored state, does it help if the harness decides instead of the planner, and does distillation change the answer? | `delegation/stage2/` | run on the development seeds; did not meet the rules fixed beforehand; [results (Korean)](delegation/RESULTS.md) |
 | Delegation, stage 3: report swap | Does a wrong harness report, by itself, make the planner undo a finished task? Same restored state, only the text of the report differs | `delegation/stage3/` | run; [results (Korean)](delegation/RESULTS.md) |
 | Delegation, stage 3: control | Does the distilled 4B follow a false report more often than the original 4B? | `delegation/stage3/README.md` | run; undecided under the rule fixed beforehand; [results (Korean)](delegation/RESULTS.md) |
 

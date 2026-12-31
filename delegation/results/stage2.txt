@@ -1,36 +1,36 @@
-source episodes {'ta4b': 241, 'base4b': 241}, continuations 932, invalid 10
-run twice from the same state: same calls 8/78, same result 67/78
+source episodes {'ta4b': 414, 'base4b': 414}, continuations 1708, invalid 30
+run twice from the same state: same calls 14/141, same result 124/141
 
 == DP2_place
-  base4b   local  planner  28.6  harness  41.3  delta  +12.7 [  -3.3,  +29.9]  rescued 12 broken 4  n 63 tasks 17
-  ta4b     local  planner  20.9  harness  35.8  delta  +14.9 [  +0.0,  +30.0]  rescued 15 broken 5  n 67 tasks 17
-  H1  D local    -3.2 [ -27.3,  +21.2]  n 63
-  base4b   strict planner   9.5  harness  12.7  delta   +3.2 [  -6.7,  +13.2]  rescued 4 broken 2  n 63 tasks 17
-  ta4b     strict planner  37.3  harness  20.9  delta  -16.4 [ -33.3,   +0.0]  rescued 4 broken 15  n 67 tasks 17
-  H1  D strict  +17.5 [  -6.2,  +40.0]  n 63
+  base4b   local  planner  26.1  harness  35.1  delta   +9.0 [  -4.5,  +21.9]  rescued 18 broken 8  n 111 tasks 18
+  ta4b     local  planner  22.0  harness  35.6  delta  +13.6 [  +1.4,  +25.2]  rescued 24 broken 8  n 118 tasks 18
+  H1  D local    -5.4 [ -21.1,  +11.1]  n 111
+  base4b   strict planner  10.8  harness  10.8  delta   +0.0 [  -8.0,   +7.0]  rescued 6 broken 6  n 111 tasks 18
+  ta4b     strict planner  33.1  harness  21.2  delta  -11.9 [ -24.8,   +0.9]  rescued 10 broken 24  n 118 tasks 18
+  H1  D strict  +10.8 [  -6.6,  +28.0]  n 111
 
 == DP3_grasp
-  base4b   local  planner  40.2  harness  46.4  delta   +6.2 [  -7.2,  +20.2]  rescued 20 broken 14  n 97 tasks 29
-  ta4b     local  planner  51.5  harness  66.7  delta  +15.2 [  +2.8,  +26.9]  rescued 22 broken 7  n 99 tasks 29
-  H1  D local   -10.4 [ -28.6,   +7.3]  n 96   <- PRIMARY
-  base4b   strict planner   4.1  harness   5.2  delta   +1.0 [  -5.8,   +8.2]  rescued 4 broken 3  n 97 tasks 29
-  ta4b     strict planner  20.2  harness  22.2  delta   +2.0 [  -9.0,  +12.6]  rescued 11 broken 9  n 99 tasks 29
-  H1  D strict   -1.0 [ -15.8,  +14.7]  n 96
+  base4b   local  planner  41.4  harness  49.2  delta   +7.7 [  -3.2,  +19.1]  rescued 38 broken 24  n 181 tasks 31
+  ta4b     local  planner  51.6  harness  63.5  delta  +12.0 [  +2.3,  +21.5]  rescued 42 broken 19  n 192 tasks 31
+  H1  D local    -5.6 [ -20.1,   +7.8]  n 179   <- PRIMARY
+  base4b   strict planner   4.4  harness   5.0  delta   +0.6 [  -4.4,   +5.4]  rescued 6 broken 5  n 181 tasks 31
+  ta4b     strict planner  17.7  harness  18.2  delta   +0.5 [  -8.0,   +8.0]  rescued 17 broken 16  n 192 tasks 31
+  H1  D strict   +0.0 [ -10.5,  +10.9]  n 179
 
 == DP4_done
-  base4b   strict planner  64.3  harness  40.5  delta  -23.8 [ -44.4,   -2.7]  rescued 1 broken 11  n 42 tasks 19
-  ta4b     strict planner  64.3  harness  61.9  delta   -2.4 [  -9.8,   +0.0]  rescued 0 broken 1  n 42 tasks 19
-  H1  D strict  -21.4 [ -42.2,   -2.5]  n 42
+  base4b   strict planner  61.1  harness  37.5  delta  -23.6 [ -38.8,   -8.9]  rescued 1 broken 18  n 72 tasks 20
+  ta4b     strict planner  62.2  harness  60.8  delta   -1.4 [  -5.8,   +0.0]  rescued 0 broken 1  n 74 tasks 20
+  H1  D strict  -22.2 [ -37.5,   -7.9]  n 72
 
 == whole-episode value, strict success, points
-  base4b   DP2_place  fires 14.5%  always harness  -0.9  best fixed  -0.9  rule  -0.9  oracle  +0.0   rule on all states: always
-  base4b   DP3_grasp  fires 44.4%  always harness  +0.9  best fixed  -1.8  rule  +0.0  oracle  +2.7   rule on all states: calls_left <= 22
-  base4b   DP4_done   fires  1.7%  always harness  +0.0  best fixed  +0.0  rule  +0.0  oracle  +0.0   rule on all states: never
-  base4b   TOTAL                   always harness  +0.0  best fixed  -2.6  rule  -0.9  oracle  +2.7
-  ta4b     DP2_place  fires 13.3%  always harness  -2.9  best fixed  +0.0  rule  +0.0  oracle  +0.4   rule on all states: offset_cm <= 3.15
-  ta4b     DP3_grasp  fires 27.4%  always harness  +2.2  best fixed  +2.2  rule  +1.6  oracle  +3.3   rule on all states: calls_left > 22
-  ta4b     DP4_done   fires 15.8%  always harness  -0.4  best fixed  +0.0  rule  +0.0  oracle  +0.0   rule on all states: never
-  ta4b     TOTAL                   always harness  -1.1  best fixed  +2.2  rule  +1.6  oracle  +3.7
+  base4b   DP2_place  fires 15.9%  always harness  -0.5  best fixed  -0.5  rule  +0.2  oracle  +0.2   rule on all states: calls_left <= 25
+  base4b   DP3_grasp  fires 44.2%  always harness  +0.5  best fixed  -1.4  rule  +0.5  oracle  +1.8   rule on all states: named_part = False
+  base4b   DP4_done   fires  1.9%  always harness  +0.0  best fixed  +0.0  rule  +0.0  oracle  +0.0   rule on all states: never
+  base4b   TOTAL                   always harness  -0.0  best fixed  -1.9  rule  +0.7  oracle  +2.1
+  ta4b     DP2_place  fires 12.6%  always harness  -1.9  best fixed  +0.0  rule  +0.2  oracle  +0.7   rule on all states: fell_over = True
+  ta4b     DP3_grasp  fires 26.6%  always harness  +0.6  best fixed  -0.3  rule  +0.6  oracle  +2.3   rule on all states: calls_left > 22
+  ta4b     DP4_done   fires 15.9%  always harness  -0.2  best fixed  +0.0  rule  +0.0  oracle  +0.0   rule on all states: never
+  ta4b     TOTAL                   always harness  -1.6  best fixed  -0.3  rule  +0.8  oracle  +3.0
 
 (points are added as if they never met in one episode, so TOTAL is optimistic)
-GATES  H1 no | adaptive rule for ta4b: +1.6 vs best fixed +2.2, needs >= +5.0 and better: no
+GATES  H1 no | adaptive rule for ta4b: +0.8 vs best fixed -0.3, needs >= +5.0 and better: no
