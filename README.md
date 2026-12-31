@@ -40,7 +40,9 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 | RoboTwin-50 evaluation | Do the models trained on LIBERO also do better on 50 two-arm tasks they never trained on? Same episodes for every model | `robotwin/rt.py`, `stage1c.sh` | run; results after publication |
 | Delegation, stage 0 | At which decision points (placing, recovery, ending) do logged episodes fail, and what could the harness have seen? | `delegation/stage0/` | run; results after publication |
 | Delegation, stage 1 | Save an episode in the middle, restore it, go on: does it continue like the original? | `delegation/stage1/` | run three times; the last two did not meet the rule fixed beforehand (10 of 12 states) |
-| Delegation, stage 2 | From the same restored state, does it help if the harness decides instead of the planner, and does distillation change the answer? | `delegation/stage2/` | code ready, not run |
+| Delegation, stage 2 | From the same restored state, does it help if the harness decides instead of the planner, and does distillation change the answer? | `delegation/stage2/` | run on the development seeds; did not meet the rules fixed beforehand; part of the states still to come |
+| Delegation, stage 3: report swap | Does a wrong harness report, by itself, make the planner undo a finished task? Same restored state, only the text of the report differs | `delegation/stage3/` | run; results after publication |
+| Delegation, stage 3: control | Does the distilled 4B follow a false report more often than the original 4B? | `delegation/stage3/README.md` | running |
 
 The GRPO, layer reuse and self-exploration runs so far train on LIBERO-PRO tasks (other initial states than the evaluation). TinyAstral itself uses only LIBERO-90 for training, so these runs are not a like-for-like comparison with it. The next experiments train on LIBERO-90.
 
@@ -122,7 +124,9 @@ cp -r delegation/stage2/{harness,eval,tests} $TA_ROOT/bench/repo/   # new files 
 cd $TA_ROOT/bench/repo && python tests/test_fork.py    # no GPU needed
 ```
 
-Stage 2 uses development seeds (50000-59999) and 35 tasks; the other 15 tasks and the official evaluation episodes stay unseen. States with an object in a gripper are skipped, because grip contacts cannot be saved. Both options always start from the restored state, never from the original run.
+Stage 2 uses development seeds (50000-59999) and 35 tasks; the other 15 tasks and the official evaluation episodes stay unseen. States with an object in a gripper are skipped, because grip contacts cannot be saved. Both options always start from the restored state, never from the original run. The restore test of stage 1 stayed below its rule (9 of 12 states, 10 needed); the pilot was run with a rule changed after seeing that result.
+
+Stage 3 (rules, control run and limits: [delegation/stage3/README.md](delegation/stage3/README.md)) needs the stage 2 files in `$TA_ROOT/bench/repo`.
 
 ## Licences
 
