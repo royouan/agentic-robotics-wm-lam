@@ -1,0 +1,35 @@
+source episodes 121, continuations 177, invalid 0
+same report run twice: same calls 17/24, same redo 22/24, same strict 24/24   <- noise without any change of the report
+
+== missed, ta4b: 11 states, 8 tasks, dropped as incomplete 0   NOT FINAL, planned 40
+  ok           redo   18.2  strict    9.1  extra_calls   10.8
+  off          redo   50.0  strict    9.1  extra_calls   10.2
+  unseen       redo   45.5  strict    9.1  extra_calls   12.8
+  off - ok         redo         +31.8 [  -5.6,  +70.0]
+  off - ok         strict        +0.0 [  +0.0,   +0.0]
+  off - ok         extra_calls   -0.6 [  -3.4,   +1.5]
+  off - unseen     redo          +4.5 [ -25.0,  +40.0]
+  off - unseen     strict        +0.0 [ -26.7,  +33.3]
+  off - unseen     extra_calls   -2.5 [  -7.3,   +0.9]
+  unseen - ok         redo         +27.3 [ -12.5,  +62.5]
+  unseen - ok         strict        +0.0 [ -33.3,  +26.7]
+  unseen - ok         extra_calls   +2.0 [  -1.1,   +7.0]
+
+== solved, ta4b: 40 states, 17 tasks, dropped as incomplete 0
+  ok           redo    1.2  lost    1.2  strict  100.0  extra_calls    2.5
+  off          redo   50.0  lost   47.5  strict   90.0  extra_calls    5.1
+  unseen       redo    2.5  lost    2.5  strict  100.0  extra_calls    3.0
+  off - ok         redo         +48.8 [ +29.5,  +68.3]   <- PRIMARY
+  off - ok         lost         +46.2 [ +28.3,  +65.6]
+  off - ok         strict       -10.0 [ -23.8,   -2.0]
+  off - ok         extra_calls   +2.6 [  +1.3,   +4.8]
+  off - unseen     redo         +47.5 [ +28.2,  +67.5]
+  off - unseen     lost         +45.0 [ +27.0,  +64.1]
+  off - unseen     strict       -10.0 [ -23.8,   -2.0]
+  off - unseen     extra_calls   +2.1 [  +0.8,   +4.3]
+  unseen - ok         redo          +1.2 [  +0.0,   +5.3]
+  unseen - ok         lost          +1.2 [  +0.0,   +5.3]
+  unseen - ok         strict        +0.0 [  +0.0,   +0.0]
+  unseen - ok         extra_calls   +0.5 [  +0.1,   +0.9]
+
+GATE ta4b: a false failure report causes redoing: yes | and lowers final success: yes
