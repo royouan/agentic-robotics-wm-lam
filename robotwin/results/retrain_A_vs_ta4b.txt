@@ -1,0 +1,9 @@
+episodes 298 tasks 50
+ta4b   n 298 strict 62.4 any end 62.4 wall timeouts 41
+A      n 298 strict 62.1 any end 62.1 wall timeouts 32
+A_s1   n 298 strict 61.4 any end 61.4 wall timeouts 41
+A_s2   n 298 strict 63.8 any end 63.8 wall timeouts 30
+A - original         -0.3 [-4.7, +4.3]
+A_s1 - original      -1.0 [-5.7, +3.4]
+A_s2 - original      +1.3 [-2.7, +5.7]
+mean - original      -0.0 [-3.5, +3.6]

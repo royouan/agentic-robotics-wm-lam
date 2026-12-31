@@ -1,0 +1,27 @@
+== differences vs ta4b
+A          n 298 success  62.1 | same 298 episodes:  -0.3 [-4.7, +4.4] vs ta4b | calls 11.6 sec 338 | {'action_limit': 16, 'model_done': 247, 'wall_timeout': 32, 'give_up': 3}
+A_s1       n 298 success  61.4 | same 298 episodes:  -1.0 [-6.0, +3.4] vs ta4b | calls 11.9 sec 354 | {'model_done': 245, 'action_limit': 11, 'wall_timeout': 41, 'give_up': 1}
+A_s2       n 298 success  63.8 | same 298 episodes:  +1.3 [-2.7, +5.7] vs ta4b | calls 11.5 sec 323 | {'action_limit': 18, 'model_done': 248, 'wall_timeout': 30, 'give_up': 2}
+base4b     n 174 success  38.5 | same 174 episodes: -21.8 [-29.5, -14.7] vs ta4b | calls 16.0 sec 426 | {'action_limit': 45, 'done_after_rejections': 11, 'model_done': 82, 'wall_timeout': 24, 'invalid_model_output': 5, 'give_up': 7}
+foc90      n 174 success  62.6 | same 174 episodes:  +2.3 [-4.1, +9.3] vs ta4b | calls 11.3 sec 367 | {'model_done': 143, 'action_limit': 5, 'wall_timeout': 26}
+g90_s0     n 472 success  61.7 | same 472 episodes:  +0.0 [-3.2, +3.0] vs ta4b | calls 12.1 sec 351 | {'action_limit': 26, 'model_done': 382, 'done_after_rejections': 1, 'wall_timeout': 63}
+g90_s1     n 472 success  61.2 | same 472 episodes:  -0.4 [-3.9, +3.0] vs ta4b | calls 11.8 sec 353 | {'action_limit': 27, 'model_done': 380, 'done_after_rejections': 2, 'invalid_model_output': 1, 'wall_timeout': 62}
+g90_s2     n 472 success  64.2 | same 472 episodes:  +2.5 [-0.4, +5.9] vs ta4b | calls 11.5 sec 341 | {'model_done': 396, 'action_limit': 15, 'wall_timeout': 60, 'give_up': 1}
+pro16      n 174 success  57.5 | same 174 episodes:  -2.9 [-9.0, +3.0] vs ta4b | calls 11.6 sec 358 | {'action_limit': 10, 'model_done': 138, 'wall_timeout': 24, 'give_up': 2}
+profoc     n 174 success  62.1 | same 174 episodes:  +1.7 [-2.9, +6.7] vs ta4b | calls 12.8 sec 388 | {'action_limit': 16, 'model_done': 129, 'wall_timeout': 29}
+sft        n 174 success  58.6 | same 174 episodes:  -1.7 [-6.9, +3.4] vs ta4b | calls 12.1 sec 383 | {'model_done': 126, 'action_limit': 12, 'done_after_rejections': 1, 'wall_timeout': 34, 'give_up': 1}
+sftloop    n 174 success  60.3 | same 174 episodes:  +0.0 [-5.1, +4.7] vs ta4b | calls 12.3 sec 345 | {'model_done': 142, 'action_limit': 13, 'wall_timeout': 19}
+ta4b       n 472 success  61.7 | same 472 episodes:  +0.0 [+0.0, +0.0] vs ta4b | calls 12.1 sec 356 | {'model_done': 377, 'action_limit': 23, 'done_after_rejections': 2, 'wall_timeout': 66, 'give_up': 4}
+var_s0     n 174 success  59.8 | same 174 episodes:  -0.6 [-6.4, +5.7] vs ta4b | calls 12.2 sec 377 | {'action_limit': 7, 'model_done': 135, 'done_after_rejections': 1, 'wall_timeout': 30, 'give_up': 1}
+== differences vs base4b
+base4b     n 174 success  38.5 | same 174 episodes:  +0.0 [+0.0, +0.0] vs base4b | calls 16.0 sec 426 | {'action_limit': 45, 'done_after_rejections': 11, 'model_done': 82, 'wall_timeout': 24, 'invalid_model_output': 5, 'give_up': 7}
+foc90      n 174 success  62.6 | same 174 episodes: +24.1 [+15.8, +32.6] vs base4b | calls 11.3 sec 367 | {'model_done': 143, 'action_limit': 5, 'wall_timeout': 26}
+g90_s0     n 472 success  61.7 | same 174 episodes: +23.0 [+14.9, +31.3] vs base4b | calls 12.1 sec 351 | {'action_limit': 26, 'model_done': 382, 'done_after_rejections': 1, 'wall_timeout': 63}
+g90_s1     n 472 success  61.2 | same 174 episodes: +21.3 [+14.4, +28.7] vs base4b | calls 11.8 sec 353 | {'action_limit': 27, 'model_done': 380, 'done_after_rejections': 2, 'invalid_model_output': 1, 'wall_timeout': 62}
+g90_s2     n 472 success  64.2 | same 174 episodes: +27.0 [+19.5, +34.9] vs base4b | calls 11.5 sec 341 | {'model_done': 396, 'action_limit': 15, 'wall_timeout': 60, 'give_up': 1}
+pro16      n 174 success  57.5 | same 174 episodes: +19.0 [+10.7, +27.9] vs base4b | calls 11.6 sec 358 | {'action_limit': 10, 'model_done': 138, 'wall_timeout': 24, 'give_up': 2}
+profoc     n 174 success  62.1 | same 174 episodes: +23.6 [+16.4, +30.7] vs base4b | calls 12.8 sec 388 | {'action_limit': 16, 'model_done': 129, 'wall_timeout': 29}
+sft        n 174 success  58.6 | same 174 episodes: +20.1 [+13.3, +27.3] vs base4b | calls 12.1 sec 383 | {'model_done': 126, 'action_limit': 12, 'done_after_rejections': 1, 'wall_timeout': 34, 'give_up': 1}
+sftloop    n 174 success  60.3 | same 174 episodes: +21.8 [+13.9, +30.0] vs base4b | calls 12.3 sec 345 | {'model_done': 142, 'action_limit': 13, 'wall_timeout': 19}
+ta4b       n 472 success  61.7 | same 174 episodes: +21.8 [+14.7, +29.5] vs base4b | calls 12.1 sec 356 | {'model_done': 377, 'action_limit': 23, 'done_after_rejections': 2, 'wall_timeout': 66, 'give_up': 4}
+var_s0     n 174 success  59.8 | same 174 episodes: +21.3 [+13.6, +29.7] vs base4b | calls 12.2 sec 377 | {'action_limit': 7, 'model_done': 135, 'done_after_rejections': 1, 'wall_timeout': 30, 'give_up': 1}
