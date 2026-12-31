@@ -11,7 +11,7 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 | `tinyrl/` | Raising TinyAstral-4B on LIBERO-PRO: GRPO, layer reuse, self-exploration |
 | `robolab/` | Runs the unchanged TinyAstral planner and tools in [RoboLab](https://github.com/NVlabs/RoboLab) (Isaac Sim, DROID robot) |
 | `robotwin/` | RoboTwin-50 (bimanual) evaluation of all trained models with the unmodified TinyAstral harness |
-| `delegation/` | Adaptive delegation: at which decision points should the harness decide instead of the planner? |
+| `delegation/` | Adaptive delegation: at which decision points should the harness decide instead of the planner? Results: [delegation/RESULTS.md](delegation/RESULTS.md) (Korean) |
 | `viewer/` | Browse all episodes by failure type, step by step |
 | `tests/sim_test.py` | Tool test without a GPU or a model |
 
