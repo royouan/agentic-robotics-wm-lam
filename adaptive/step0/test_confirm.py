@@ -75,10 +75,15 @@ class Plan(unittest.TestCase):
 
     def test_table(self):
         X = [dict(planner=p, scene=f"{t}-{i}", task=t, rep=0, base=i % 2 == 0, confirm=(i % 2 == 0) or (p == "ta4b" and i % 4 == 1), asked=True, moved=False, base_calls=5, confirm_calls=6,
-                  confirm_end="model_done") for p in ("base4b", "ta4b") for t in "abcde" for i in range(20)]
+                  confirm_end="model_done", left=["c"] if i % 4 == 1 else [], null=[]) for p in ("base4b", "ta4b") for t in "abcde" for i in range(20)]
         f = io.StringIO()
         with contextlib.redirect_stdout(f): A.report(X + [{**X[0], "rep": 1, "confirm": False}], "base4b", "ta4b")
         s = f.getvalue(); self.assertIn("+25.0", s); self.assertIn("saved 25 broken 0", s); self.assertIn("same 100 scenes:  +25.0", s); self.assertIn("confirm result changed 1", s)
+        self.assertIn("dynamic - best fixed (always ask)   +0.0", s)
+        Y = [{**x, "confirm": x["confirm"] and i % 4 != 0} for i, x in enumerate(X)]                    # asking everyone also breaks solved tasks: only the dynamic rule wins
+        f = io.StringIO()
+        with contextlib.redirect_stdout(f): A.report(Y, "base4b", "ta4b")
+        self.assertIn("dynamic - best fixed (never ask)  +25.0", f.getvalue())
 
 
 if __name__ == "__main__":

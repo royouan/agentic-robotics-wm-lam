@@ -17,6 +17,7 @@ One episode gives both results. The default harness ends an episode at the first
 - Success: the planner ended the episode itself and the simulator says that the task is solved. A continuation that breaks off is a failure.
 - The sentence is neutral: it names checks that were left out and never says that the task failed. It comes once, and only with 3 or more calls left.
 - Read off: direction per planner, saved / broken, share of results that differ. From these, the size of the main run.
+- Dynamic rule, a first look at the main question: ask for one more look only if an earlier check that failed or could not be measured was left out. Its result follows exactly from the same episodes (`confirm` where the rule asks, the default elsewhere) and is compared with the better of "never ask" and "always ask" per planner. Other rules tried later on these episodes are exploratory.
 - No conclusion about "the best harness differs between models" is drawn from this pilot, whatever it shows.
 
 The two results share all calls up to the first accepted `done`, so an episode that never gets there counts as no difference.
