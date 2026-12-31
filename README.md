@@ -11,6 +11,7 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 | `tinyrl/` | Raising TinyAstral-4B on LIBERO-PRO: GRPO, layer reuse, self-exploration |
 | `robolab/` | Runs the unchanged TinyAstral planner and tools in [RoboLab](https://github.com/NVlabs/RoboLab) (Isaac Sim, DROID robot) |
 | `robotwin/` | RoboTwin-50 (bimanual) evaluation of all trained models with the unmodified TinyAstral harness |
+| `adaptive/` | Pilots of the adaptive harness, one element at a time |
 | `delegation/` | Adaptive harness: when should the harness decide, report or ask for a check? Plan: [below](#연구-목표와-앞으로-할-일). Results: [delegation/RESULTS.md](delegation/RESULTS.md) (Korean) |
 | `viewer/` | Browse all episodes by failure type, step by step |
 | `tests/sim_test.py` | Tool test without a GPU or a model |
@@ -18,9 +19,9 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 ## 연구 목표와 앞으로 할 일
 
 > **하네스를 동적으로 깎는다.**
-> 모델과 상황에 따라 하네스의 보고, 확인 요구, 종료 판정을 그때그때 바꾸면, 모델별로 가장 좋은 고정 하네스보다도 로봇이 작업을 더 많이 성공하는가?
+> 모델과 상황에 따라 하네스의 보고, 확인 요구, 종료 판정, 도구를 그때그때 바꾸면, 모델별로 가장 좋은 고정 하네스보다도 로봇이 작업을 더 많이 성공하는가?
 >
-> *RQ: Does a harness that adapts its reports, checks and stopping rule to the model and the situation beat the best fixed harness, even one chosen per model?*
+> *RQ: Does a harness that adapts its reports, checks, stopping rule and tools to the model and the situation beat the best fixed harness, even one chosen per model?*
 
 하네스는 모델의 호출을 로봇 동작으로 실행하고, 결과를 측정해 글로 알려주는 프로그램입니다. 기준선은 모든 모델에 같은 하네스를 쓰는 [TinyAstral](https://github.com/Garfield-kh/TinyAstral)입니다. 모델의 가중치는 학습하지 않고 하네스만 바꿉니다.
 
@@ -82,6 +83,16 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 | 보고 | 측정값을 단정해서 알림 | 확실하면 단정하고, 불확실하면 "확인 필요"로 알림 |
 | 확인 요구 | 모델이 원할 때만 확인 | 측정이 불확실하면 가까이서 다시 보게 함 (`inspect`) |
 | 종료 판정 | 모델이 고른 검사가 통과하면 완료. 거절은 최대 2번 | 검사가 부족하거나 측정이 불확실하면 추가 검사를 요구함 |
+| 도구 | 20개 안팎의 도구를 항상 모두 제공 | **지금 쓸 수 있는 도구만** 알려줌. 예: 빈손이면 놓기를 빼고, 물건을 쥐었으면 그 손의 집기를 뺌 |
+
+**동적 도구 할당의 근거** (개발용 작업의 기존 로그)
+
+| 모델 | 에피소드 | 에피소드당 쓰는 도구 종류 | 도구 호출 오류 | 오류가 난 에피소드 |
+|---|---|---|---|---|
+| base4b | 120 | 4.2 | 3.6% | 20.0% (24개) |
+| ta4b | 328 | 5.4 | 0.5% | 3.4% (11개) |
+
+`base4b`의 오류는 쥐지 않은 물건을 놓으려는 것처럼 그 순간에 쓸 수 없는 도구를 부른 경우가 많습니다. 그래서 **증류 전 모델에만 도움이 될 가능성**이 있고, 이것이 확인되면 "모델마다 다르다"의 근거가 됩니다. 다만 오류를 없앤다고 최종 성공률이 오르는지는 아직 모릅니다. 상황에 맞는 도구만 고르는 방법은 LLM 에이전트 연구에 이미 있으므로, 이것 하나만으로는 새로운 기여라고 하지 않습니다.
 
 판단에 쓰는 입력은 두 가지입니다. **측정의 확실성**은 상황에 맞추기 위한 것이고, **모델의 종류**는 3단계에서 모델마다 다르다고 확인될 때만 씁니다. 시뮬레이터의 정답은 채점에만 쓰고 하네스에는 넣지 않습니다.
 
@@ -92,12 +103,12 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 | 요소 | 기본값 | 바꾼 값 | 로그에서 볼 실패 |
 |---|---|---|---|
 | 종료 판정 | 모델이 고른 검사만 통과하면 완료 | 완료를 선언할 때마다 빠진 검사를 알려주고 한 번 더 확인하게 함 | 실패했는데 완료로 통과 / 성공한 작업을 다시 건드림 |
+| 도구 | 항상 전부 제공 | 매 순간 쓸 수 있는 도구만 알려줌 | 쓸 수 없는 도구를 부름 / 필요한 도구가 빠짐 |
 | 보고 문구 | "빗나감"으로 단정 | "확인 필요" | 끝난 일을 다시 함 / 필요한 재작업을 안 함 |
 | 확인 요구 | 모델이 원할 때만 | 놓은 뒤 가까이서 다시 보게 함 | 틀린 보고를 그대로 믿음 / 호출을 다 써 버림 |
 | 화면 기록 | 최근 2번의 화면만 남김 | 더 많이 남김 | 같은 실패를 반복함 |
-| 도구 수 | 전부 제공 | 자주 쓰는 도구만 제공 | 잘못된 형식 / 맞지 않는 도구 선택 |
 
-위에서부터 순서대로 시험합니다. 화면 기록과 도구 수는 앞의 세 요소에서 모델 사이의 차이가 나올 때만 합니다.
+위에서부터 순서대로 시험합니다. 화면 기록은 앞의 네 요소에서 모델 사이의 차이가 나올 때만 합니다.
 
 **주장할 수 있는 범위**
 
@@ -113,14 +124,16 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 
 #### 0단계. 파일럿: 역전의 조짐이 있는가
 
-- [ ] 모델 2개(`base4b`, `ta4b`) × 하네스 2개(종료 판정만 다름) × 개발용 작업 35개 × 장면 4개 = 560회 실행하기
-- [ ] 그중 약 10%(56회)는 똑같이 한 번 더 실행해, 우연히 결과가 바뀌는 비율 재기
+- [x] 종료 판정 파일럿의 코드와 테스트 만들기 ([adaptive/step0/](adaptive/step0/))
+- [ ] 모델 2개(`base4b`, `ta4b`) × 개발용 작업 35개 × 장면 5개 = 350회 실행하기. 기본 하네스가 끝나는 순간의 결과를 적고 같은 에피소드를 이어 가므로, 한 번 실행하면 두 하네스의 결과가 모두 나옴
+- [ ] 30회는 한 번 더 실행해, 우연히 결과가 바뀌는 비율 재기
 - [ ] 표 0을 채우고, 결과가 갈린 장면의 로그를 원인별로 나누기
+- [ ] 같은 방식으로 도구 할당 파일럿 하기
 - [ ] 불일치율로 본 실험에 필요한 장면 수를 다시 계산하기
 
 **종료 판정부터 시험하는 이유:** 지금까지 두 모델의 반응이 가장 다르게 나온 요소입니다. 실험 C에서 완료를 한 번 거절했을 때 성공률이 `base4b`는 23.8%p, `ta4b`는 2.4%p 떨어졌습니다(차이 −21.4 [−42.2, −2.5], 주 분석이 아니며 상태 42개). 반대로 `ta4b`에는 실패를 완료로 통과시킨 에피소드가 많아 추가 확인이 도움이 될 수 있습니다.
 
-**이 파일럿으로 결론을 내리지 않습니다.** 두 모델의 효과 차이가 약 ±12%p의 오차로만 나옵니다. 방향과 불일치율을 보고 본 실험의 크기를 정하는 용도입니다.
+**이 파일럿으로 결론을 내리지 않습니다.** 표본이 작아 두 모델의 효과 차이가 약 ±10%p의 오차로만 나옵니다(불일치율 25% 가정). 방향과 불일치율을 보고 본 실험의 크기를 정하는 용도입니다.
 
 #### 1단계. 하네스가 얼마나, 어떻게 틀리는지 센다 (RQ1)
 
@@ -182,7 +195,7 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 
 `–`는 아직 실험하지 않은 칸입니다. 숫자가 있는 칸은 이미 나온 결과입니다.
 
-**표 0. 파일럿: 종료 판정만 바꿨을 때의 성공률** (개발용 작업, 칸마다 140장면)
+**표 0. 파일럿: 종료 판정만 바꿨을 때의 성공률** (개발용 작업, 모델마다 175장면)
 
 | 모델 | 기본 | 한 번 더 확인 | 차이 [95% CI] | 살림 / 망침 | 불일치율 | 같은 조건을 두 번 실행했을 때 달라진 비율 |
 |---|---|---|---|---|---|---|
@@ -270,6 +283,7 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 | 보고 조절을 뺌 | – | – | – |
 | 다시 보기를 뺌 | – | – | – |
 | 종료 판정을 뺌 | – | – | – |
+| 도구 할당을 뺌 | – | – | – |
 | 확실성 신호 대신 무작위로 고름 (같은 빈도) | – | – | – |
 
 마지막 줄이 중요합니다. 무작위로 골라도 같다면 "상황에 맞췄기 때문"이라고 할 수 없습니다.
@@ -282,6 +296,17 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 | 10% | – | – | – |
 | 20% | – | – | – |
 | 40% | – | – | – |
+
+**표 8. 동적 도구 할당의 효과** (개발용 작업)
+
+| 모델 | 도구 제공 방식 | 도구 호출 오류 | 성공률 | 전부 제공과의 차이 [95% CI] | 에피소드당 호출 수 |
+|---|---|---|---|---|---|
+| base4b | 전부 제공 | 3.6% (기존 로그) | – | | – |
+| | 자주 쓰는 도구만 (고정) | – | – | – | – |
+| | 지금 쓸 수 있는 도구만 (동적) | – | – | – | – |
+| ta4b | 전부 제공 | 0.5% (기존 로그) | – | | – |
+| | 자주 쓰는 도구만 (고정) | – | – | – | – |
+| | 지금 쓸 수 있는 도구만 (동적) | – | – | – | – |
 
 ### 가설이 맞다면 나와야 하는 결과
 
