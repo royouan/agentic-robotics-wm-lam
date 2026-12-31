@@ -1,5 +1,6 @@
 """Runs confirm.py over the development tasks. Resumable; two lanes may share OUT.
 env: OUT, URLS="base4b=http://..,ta4b=http://..", SAMS=8294,8295, FORK_SEEDS, PAR, EPISODES="7 8 9 10 11", REPEAT=10 (one scene in REPEAT is played twice), TA_REPO
+YIELD = pattern of other jobs on the card: no new episode starts while one is running.
 A file OUT/STOP ends it after the running episodes."""
 import json, os, random, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
@@ -20,7 +21,13 @@ def jobs(seeds, episodes, planners, repeat):
     return [(t, e, p, k) for e, _, t, p, k in sorted(J, key=lambda j: (j[4], *j))]      # both planners get the same scenes; repeats come last
 
 
+def wait_for_others():
+    while E.get("YIELD") and not (Path(E["OUT"]) / "STOP").exists() and subprocess.run(["pgrep", "-u", str(os.getuid()), "-f", E["YIELD"]], stdout=subprocess.DEVNULL).returncode == 0:
+        time.sleep(20)
+
+
 def one(j):
+    wait_for_others()
     t, e, p, k = j; OUT = Path(E["OUT"]); c = OUT / "claims" / f"{t}-{e}-{p}-{k}"
     if (OUT / "STOP").exists(): return
     try: os.close(os.open(c, os.O_CREAT | os.O_EXCL))

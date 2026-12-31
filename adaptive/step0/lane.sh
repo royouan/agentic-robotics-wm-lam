@@ -1,5 +1,6 @@
 #!/bin/bash
 # step 0 pilot on one GPU, with its own servers.   usage: TA_ROOT=.. lane.sh LANE     touch $OUT/STOP ends it after the running episodes
+# YIELD (see run_confirm.py) is BUSY unless set.
 # Waits until the GPU has been quiet for 3 minutes. BUSY = pattern of other jobs that go first. ENV_SH = server settings, relative to TA_ROOT
 HERE=$(cd "$(dirname "$0")" && pwd); L=${1:?usage: lane.sh LANE}; TA=${TA_ROOT:?set TA_ROOT}; R=${STAGE2_ROOT:-$TA}; export OUT=${OUT:-$R/runs/step0}; O=$OUT/servers; mkdir -p "$O"
 exec 9> "$OUT/lane_$L.lock"; flock -n 9 || { echo "already running"; exit 1; }
@@ -18,5 +19,5 @@ serve() { VLLM_WORKER_MULTIPROC_METHOD=spawn OMP_NUM_THREADS=4 VLLM_USE_FLASHINF
 for m in ${PLANNERS:-base4b ta4b}; do case $m in ta4b) w=4b;; base4b) w=base4b;; *) fail "unknown planner $m";; esac; serve $Q $W/$w || fail "server $m"; URLS=$URLS${URLS:+,}$m=http://127.0.0.1:$Q/v1; Q=$((Q + 1)); done
 for p in ${SAMS//,/ }; do for i in $(seq 90); do curl -s -m 3 -o /dev/null 127.0.0.1:$p/health && break; [ $i = 90 ] && fail "SAM3 $p"; sleep 2; done; done
 if [ -z "$PAR" ]; then PAR=$(( ($(nvidia-smi -i $L --query-gpu=memory.free --format=csv,noheader,nounits) - 8000) / 18000 )); [ $PAR -gt 7 ] && PAR=7; fi; [ "$PAR" -lt 1 ] && fail "too little memory"
-. bench/tools/env_rt.sh; export CUDA_VISIBLE_DEVICES=$L SAMS URLS PAR TA_REPO=$R/bench/repo TINYASTRAL_OUT=$R/runs FORK_SEEDS=$R/runs/fork_dev_seeds
+. bench/tools/env_rt.sh; export CUDA_VISIBLE_DEVICES=$L SAMS URLS PAR YIELD="${YIELD-$BUSY}" TA_REPO=$R/bench/repo TINYASTRAL_OUT=$R/runs FORK_SEEDS=$R/runs/fork_dev_seeds
 echo "lane $L up, $PAR episodes at a time, $URLS $(date)"; $PY "$HERE/run_confirm.py" 9>&-; echo "LANEDONE $L $(date)"
