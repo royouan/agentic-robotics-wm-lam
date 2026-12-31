@@ -1,0 +1,16 @@
+model calls per episode, split by the final result; share = calls spent in failed episodes / all calls
+A        success n 185 mean  8.4 median  7.0 | failure n 113 mean 16.8 median 16.0 | share 55 %
+A_s1     success n 183 mean  8.3 median  7.0 | failure n 115 mean 17.7 median 19.0 | share 57 %
+A_s2     success n 190 mean  7.7 median  7.0 | failure n 108 mean 18.2 median 19.0 | share 57 %
+R        success n 184 mean  7.9 median  7.0 | failure n 114 mean 18.3 median 20.0 | share 59 %
+base4b   success n  67 mean  7.4 median  6.0 | failure n 107 mean 21.5 median 27.0 | share 82 %
+foc90    success n 109 mean  7.7 median  6.0 | failure n  65 mean 17.2 median 16.0 | share 57 %
+g90_s0   success n 291 mean  8.0 median  7.0 | failure n 181 mean 18.8 median 20.0 | share 59 %
+g90_s1   success n 289 mean  7.9 median  7.0 | failure n 183 mean 17.8 median 18.0 | share 59 %
+g90_s2   success n 303 mean  8.1 median  7.0 | failure n 169 mean 17.7 median 19.0 | share 55 %
+pro16    success n 100 mean  7.3 median  6.0 | failure n  74 mean 17.3 median 19.0 | share 64 %
+profoc   success n 108 mean  8.3 median  7.0 | failure n  66 mean 20.1 median 22.0 | share 60 %
+sft      success n 102 mean  7.5 median  7.0 | failure n  72 mean 18.7 median 19.0 | share 64 %
+sftloop  success n 105 mean  7.8 median  7.0 | failure n  69 mean 19.3 median 20.0 | share 62 %
+ta4b     success n 291 mean  8.0 median  7.0 | failure n 181 mean 18.7 median 20.0 | share 59 %
+var_s0   success n 104 mean  8.1 median  7.0 | failure n  70 mean 18.3 median 19.0 | share 60 %

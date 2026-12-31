@@ -2,6 +2,7 @@
 A          n 298 success  62.1 | same 298 episodes:  -0.3 [-4.7, +4.4] vs ta4b | calls 11.6 sec 338 | {'action_limit': 16, 'model_done': 247, 'wall_timeout': 32, 'give_up': 3}
 A_s1       n 298 success  61.4 | same 298 episodes:  -1.0 [-6.0, +3.4] vs ta4b | calls 11.9 sec 354 | {'model_done': 245, 'action_limit': 11, 'wall_timeout': 41, 'give_up': 1}
 A_s2       n 298 success  63.8 | same 298 episodes:  +1.3 [-2.7, +5.7] vs ta4b | calls 11.5 sec 323 | {'action_limit': 18, 'model_done': 248, 'wall_timeout': 30, 'give_up': 2}
+R          n 298 success  61.7 | same 298 episodes:  -0.7 [-4.4, +2.7] vs ta4b | calls 11.9 sec 334 | {'action_limit': 14, 'model_done': 252, 'wall_timeout': 30, 'give_up': 2}
 base4b     n 174 success  38.5 | same 174 episodes: -21.8 [-29.5, -14.7] vs ta4b | calls 16.0 sec 426 | {'action_limit': 45, 'done_after_rejections': 11, 'model_done': 82, 'wall_timeout': 24, 'invalid_model_output': 5, 'give_up': 7}
 foc90      n 174 success  62.6 | same 174 episodes:  +2.3 [-4.1, +9.3] vs ta4b | calls 11.3 sec 367 | {'model_done': 143, 'action_limit': 5, 'wall_timeout': 26}
 g90_s0     n 472 success  61.7 | same 472 episodes:  +0.0 [-3.2, +3.0] vs ta4b | calls 12.1 sec 351 | {'action_limit': 26, 'model_done': 382, 'done_after_rejections': 1, 'wall_timeout': 63}
