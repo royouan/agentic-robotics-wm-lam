@@ -42,7 +42,7 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 | Delegation, stage 1 | Save an episode in the middle, restore it, go on: does it continue like the original? | `delegation/stage1/` | run three times; the last two did not meet the rule fixed beforehand (10 of 12 states) |
 | Delegation, stage 2 | From the same restored state, does it help if the harness decides instead of the planner, and does distillation change the answer? | `delegation/stage2/` | run on the development seeds; did not meet the rules fixed beforehand; part of the states still to come |
 | Delegation, stage 3: report swap | Does a wrong harness report, by itself, make the planner undo a finished task? Same restored state, only the text of the report differs | `delegation/stage3/` | run; results after publication |
-| Delegation, stage 3: control | Does the distilled 4B follow a false report more often than the original 4B? | `delegation/stage3/README.md` | running |
+| Delegation, stage 3: control | Does the distilled 4B follow a false report more often than the original 4B? | `delegation/stage3/README.md` | run; undecided under the rule fixed beforehand |
 
 The GRPO, layer reuse and self-exploration runs so far train on LIBERO-PRO tasks (other initial states than the evaluation). TinyAstral itself uses only LIBERO-90 for training, so these runs are not a like-for-like comparison with it. The next experiments train on LIBERO-90.
 
