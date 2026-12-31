@@ -11,9 +11,71 @@ Built on the [TinyAstral](https://github.com/Garfield-kh/TinyAstral) harness and
 | `tinyrl/` | Raising TinyAstral-4B on LIBERO-PRO: GRPO, layer reuse, self-exploration |
 | `robolab/` | Runs the unchanged TinyAstral planner and tools in [RoboLab](https://github.com/NVlabs/RoboLab) (Isaac Sim, DROID robot) |
 | `robotwin/` | RoboTwin-50 (bimanual) evaluation of all trained models with the unmodified TinyAstral harness |
-| `delegation/` | Adaptive delegation: at which decision points should the harness decide instead of the planner? Results: [delegation/RESULTS.md](delegation/RESULTS.md) (Korean) |
+| `delegation/` | Adaptive harness: when should the harness decide, report or ask for a check? Plan: [below](#연구-목표와-앞으로-할-일). Results: [delegation/RESULTS.md](delegation/RESULTS.md) (Korean) |
 | `viewer/` | Browse all episodes by failure type, step by step |
 | `tests/sim_test.py` | Tool test without a GPU or a model |
+
+## 연구 목표와 앞으로 할 일
+
+> **하네스를 동적으로 깎는다.**
+> 모델과 상황에 따라 하네스의 보고, 확인 요구, 종료 판정을 그때그때 바꾸면, 가장 좋은 고정 하네스 하나보다 로봇이 작업을 더 많이 성공하는가?
+>
+> *RQ: Does a harness that adapts its reports, checks and stopping rule to the model and the situation beat the best single fixed harness?*
+
+하네스는 모델의 호출을 로봇 동작으로 실행하고, 결과를 측정해 글로 알려주는 프로그램입니다. 기준선은 모든 모델에 같은 하네스를 쓰는 [TinyAstral](https://github.com/Garfield-kh/TinyAstral)입니다. 모델의 가중치는 학습하지 않고 하네스만 바꿉니다.
+
+### 지금까지 알아낸 것
+
+| 결과 ([자세히](delegation/RESULTS.md)) | 다음 방향에 주는 의미 |
+|---|---|
+| 틀린 "빗나감" 보고 하나가 이미 끝난 일을 다시 하게 만든다 (다시 한 비율 1.2% → 50.0%) | **보고 방식**을 바꿀 이유가 있다 |
+| 증류 전후 두 모델이 모두 크게 속는다. 둘의 차이는 미결정 | 모델마다 다른 하네스가 필요한지는 **아직 모른다** |
+| 하네스가 대신 행동하는 규칙은 기준 미달 (+1.6점, 기준 +5점) | **"누가 행동하나"를 바꾸는 방향은 접는다** |
+
+그래서 깎을 대상을 **하네스의 행동**에서 **보고, 확인 요구, 종료 판정**으로 옮깁니다.
+
+| 깎을 부분 | 지금 (고정) | 바꾸려는 것 (동적) |
+|---|---|---|
+| 보고 | 측정값을 항상 단정해서 알림 | 측정이 불확실하면 "확인 필요"로 알림 |
+| 확인 요구 | 모델이 알아서 확인 | 보고와 화면이 어긋날 수 있을 때만 다시 보게 함 |
+| 종료 판정 | 누구에게나 같은 거절 규칙 | 측정의 확실성과 모델에 따라 거절하거나 통과시킴 |
+
+### 할 일
+
+앞 단계를 통과해야 다음 단계로 갑니다. 판정 기준의 세부 수치는 각 단계를 시작하기 전에 확정합니다.
+
+- [ ] **1. 하네스는 자기 측정이 틀릴 때를 미리 알 수 있는가** (기존 로그로 확인, 새 에피소드 불필요)
+  - 실제 에피소드에서 틀린 보고가 얼마나 자주 나오는지 셉니다. 지금까지의 실험은 틀린 보고를 일부러 넣은 것입니다.
+  - 물체가 가려진 정도, 카메라 사이의 불일치 같은 신호로 틀린 보고를 가려낼 수 있는지, 규칙을 만들 때 쓰지 않은 작업에서 시험합니다.
+  - **중단 조건:** 틀린 보고가 드물거나 미리 가려낼 수 없으면 이 방향을 접습니다.
+- [ ] **2. 어떤 보고가 언제 도움이 되는가** (같은 상태에서 보고만 바꿔 비교)
+  - 보고 방식: 단정 / 확인 필요 / 다시 보기 강제 / 그대로 통과
+  - 상태: 이미 성공한 상태와 **정말 빗나간 상태를 함께** 모읍니다. 불필요한 재작업은 줄이고 필요한 재작업은 남겨야 합니다.
+  - 모델: `base4b`(증류 전 4B), `ta4b`(증류한 4B), 27B. 앞의 둘로 증류 전후를, `base4b`와 27B로 크기의 차이를 봅니다.
+  - **갈림길:** 모델마다 좋은 보고 방식이 다르면 모델과 상황에 모두 맞추고, 같으면 상황에만 맞춥니다.
+- [ ] **3. 동적 하네스 만들기**
+  - 측정의 확실성과 모델을 입력으로 받아 보고 방식을 고르는 가벼운 규칙을 만듭니다.
+  - 개발용 작업에서만 만들고, 최종 평가 전에 고정합니다.
+- [ ] **4. 최종 평가** (개발에 쓰지 않은 RoboTwin 작업 15개, LIBERO-PRO의 최종 평가용 장면)
+  - 기본 하네스, 가장 좋은 고정 하네스, 동적 하네스를 같은 장면에서 비교합니다.
+  - 모델별로 규칙이 다르면 서로 바꿔 끼워, 자기에게 맞춘 것이 가장 좋은지 확인합니다.
+  - 틀린 보고를 섞었을 때 성공률이 덜 떨어지는지도 봅니다.
+
+**먼저 보완할 것**
+
+- [ ] 상태 복원 시험이 원래 기준(12개 중 10개)에 못 미친 원인을 찾아 고치고 다시 시험하기 (2단계 전)
+- [ ] 틀린 보고가 최종 성공률까지 떨어뜨리는지 새 장면에서 재확인하기 (첫 실험에서는 하락, 대조 실험에서는 미결정)
+- [ ] Stage 2에서 아직 합치지 못한 에피소드 350개의 결과 합치기
+
+### 목표로 하는 결과
+
+아직 나온 결과가 아니라, 가설이 맞다면 나와야 하는 그림입니다.
+
+1. **현상:** 같은 보고라도 모델과 상황에 따라 득이 되기도 하고 해가 되기도 한다.
+2. **해결:** 처음 보는 작업에서 동적 하네스가 가장 좋은 고정 하네스를 이긴다. 같은 장면끼리 비교한 차이의 95% 신뢰구간이 0보다 크고, 목표는 +5%p 이상이다.
+3. **이유:** 틀린 보고가 섞여도 동적 하네스는 끝난 일을 다시 하지 않아 성공률이 덜 떨어진다.
+
+**지금은 하지 않는 것:** 하네스 코드를 자동으로 고쳐 나가는 self-evolving 방식. 비용이 크고, 어떤 신호를 기준으로 고쳐야 하는지부터 알아야 합니다. 1–4단계가 성공한 뒤의 확장으로 남겨 둡니다.
 
 ## Experiments
 
